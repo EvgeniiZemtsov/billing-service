@@ -10,6 +10,8 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.concurrent.ConcurrentHashMap;
+
 @Service
 public class BillingService {
 
@@ -32,11 +34,13 @@ public class BillingService {
 
     @Transactional(readOnly = true)
     public SubscriberAccountResponse getBalance(Long subscriberId) {
-        return repository.findBySubscriberId(subscriberId).orElseThrow(() -> new SubscriberNotFoundException("Subscriber with id = " + subscriberId + " doesn't exist."));
+        return repository.findBySubscriberId(subscriberId)
+                .orElseThrow(() -> new SubscriberNotFoundException("Subscriber with id = " + subscriberId + " doesn't exist."));
     }
 
     @Transactional
     public SubscriberAccountResponse topUpBalance(Long subscriberId, TopUpRequest request) {
-        return repository.addBalance(subscriberId, request.amount()).orElseThrow(() -> new SubscriberNotFoundException("Subscriber with id = " + subscriberId + "doesn't exist."));
+        return repository.addBalance(subscriberId, request.amount())
+                .orElseThrow(() -> new SubscriberNotFoundException("Subscriber with id = " + subscriberId + "doesn't exist."));
     }
 }
